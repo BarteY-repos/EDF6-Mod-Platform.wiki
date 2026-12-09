@@ -4,7 +4,7 @@ Paths are relative to the EDF6 installation directory. See [Player guide](Player
 
 ## EDF6ML.ini: complete runtime option reference
 
-Location: `EARTH DEFENSE FORCE 6/EDF6ML.ini` (alongside the game executable, **not** in `Mods/Plugins`). The file is optional; use a plain-text editor, keep the section and key names intact, save the file, exit the game completely, then relaunch. The `winmm.dll` bootstrap reads this file at startup. Do not confuse it with Network Fix's independent `Mods/Plugins/edf6_network_fix.ini`.
+Location: `EARTH DEFENSE FORCE 6/EDF6ML.ini` (alongside the game executable, **not** in `Mods/Plugins`). The file is optional; use a plain-text editor, keep the section and key names intact, save the file, exit the game completely, then relaunch. The `winmm.dll` bootstrap reads this file at startup.
 
 ### `SmokeProfile` — exactly five accepted profiles
 
@@ -32,9 +32,9 @@ SessionV3Experimental=0
 
 ### `SessionV3Experimental` — experimental session mechanism
 
-**Syntax:** `[Runtime]` / `SessionV3Experimental=0` or `1`. **Default:** `0`; it is a loader/session toggle, not a Network Fix setting, player-count option or general packet-loss repair. The source parser recognizes `1`, `true`, `on`, `yes`, and `enabled` (case-insensitive); other values are OFF. **Do not infer that enabling it upgrades or repairs every multiplayer case.**
+**Syntax:** `[Runtime]` / `SessionV3Experimental=0` or `1`. The default is `0` (off). Set it to `1` to enable experimental MissionBundle synchronization. The parser also accepts `true`, `on`, `yes`, and `enabled`, regardless of case.
 
-*How to operate safely:* begin with `0`; save loader logs and slot maps; run one vanilla offline startup. In an **explicit development qualification** only, switch to `1` on the intended test setup, restart the whole game, confirm the experimental path was selected in actual logs, then repeat a narrowly defined lobby/session-start test. Restore `0` and restart to roll back. Never enable Session V3 and Network Fix `HardReconnectV1` for the first time in the same test; otherwise a Ready/Play failure cannot be attributed.
+To test the feature, use matching builds and packs on both PCs. Set the option to `1` and restart EDF6. Check the loader log to confirm it was enabled. Set it back to `0` and restart EDF6 to return to the default.
 
 *Scope and warnings:* custom MPxx selection involves host logical identity → client local physical slot translation. The previously observed wrong-mission/cutscene issue involved a missing proven barrier before native UserSync commit. An unsupported/mismatched session **must not** silently fall back to vanilla MP00, even when the game appears to continue; treat this as a test failure and retain both peers' logs. Current V3 remains **NOT release-qualified**. Source: `runtime/src/win32_runtime.cpp::ReadSessionV3Experimental`, `runtime/include/edf6ml/session_v3_*`, `runtime/asm/session_hooks.S`.
 
@@ -85,7 +85,7 @@ The current Win32 conflict window has a resource path, semantic target, conflict
 | `MissionBundle packs missing`, `pack root missing/unsafe` | No declared real pack directory or unsafe path. | Supply complete bundle structure and valid `packs[].root`. |
 | `mode source parity conflict` / `preferred/parity conflict` | Donor/config/slot parity inconsistent. | Fix source metadata, not client-specific physical MPxx. |
 | `mission payload missing` | `MISSION.AC` and/or `MISSION.RMPA` missing from a mission directory. | Include real compiled mission payload, not blank placeholder files. |
-| Wrong player model in unrelated mission | Potential global embedded-resource collision (e.g., historical P501). | Disable suspect MissionBundle and collect before/after provider map; don't edit global `RESOURCE_MAP` by guesswork. |
+| Wrong player model in unrelated mission | Potential global embedded-resource collision. | Disable suspect MissionBundle and collect before/after provider map; don't edit global `RESOURCE_MAP` by guesswork. |
 | Client sees another mission / unexpected cutscene / Ready→Play | Cross-peer session translation/pre-commit fault. | Stop custom multiplayer, copy both peer logs/slot maps/saves; do not rename client MPxx or retry blindly. |
 | Armor/weapons/progression vanish | Potential persistent native transition/save regression. | Stop, back up everything and restore known-good saves; do not re-run the mission. |
 | Public custom room appears visible | Lobby safety acceptance failure. | Leave room immediately; preserve evidence; do not publish custom room publicly. |
@@ -94,10 +94,8 @@ The current Win32 conflict window has a resource path, semantic target, conflict
 
 1. Exit game; note current exact `EDF.dll`, `winmm.dll`, `Patcher.dll`, `EDF6MLCore.dll` identities and active mod list.
 2. Copy `SAVE_DATA`, user source mods, config(s), plugin files and `.edf6ml` durable state to a dated **external backup**. Back up pre-existing log files as desired; the test harness may have its own exact transactional backup.
-3. Install a **matched** prebuilt candidate, never an arbitrary mixture of generations of three DLLs. Preserve source mod folders and registry/state unless release migration says otherwise.
+3. Install all three DLLs from the same release. Preserve source mod folders and registry/state unless release migration says otherwise.
 4. Use `SmokeProfile=full`, `SessionV3Experimental=0`, keep Network experimental switches OFF; launch a vanilla mission before a modded one. Record first load and warm restart.
 5. If failure, collect logs and selected state **before** removing generated data. For runtime test-kit installations use the exact kit's Restore action, not a different version's script.
 6. Restore all backed-up **owned** DLL/config/state files consistently. Preserve unrelated third-party tools and original save identity; do not blindly replace all `Mods` or delete the `shadow` folder.
 7. Verify a normal vanilla launch, then add source mods one at a time. If saved weapons/armor changed unexpectedly, stop and restore saved progression from a known-good backup.
-
-**Source audit references:** `SRC/ModPlatform/runtime/src/win32_runtime.cpp`; `SRC/ModPlatform/runtime/include/edf6ml/smoke_profile.hpp`, `session_v3_feature_flag.hpp`; `SRC/ModPlatform/core/include/edf6ml/native_package.hpp`, `native_mission_bundle.hpp`, `native_semantic_patch.hpp`, `native_ui_win32.hpp`, `native_provider_plan.hpp`; Product Authority Ledger V5 and R25K resource-isolation V6. Historical and pending status must be re-evaluated after any later source/build update.

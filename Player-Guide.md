@@ -38,4 +38,4 @@ Close EDF6 before changing files. Move a loose mod, package or bundle out of the
 
 ## Multiplayer
 
-Players using a custom pack should install matching MissionBundle content, versions and dependencies. Local MissionPack numbers can differ. Keep custom sessions among known peers, stop if the mission or pack differs, and avoid using new multiplayer saves to diagnose a mismatch. Session V3 defaults off, and two-PC verification for 1.0.0 is pending. Network/Desync Fix is a separate project.
+Players using a custom pack should install matching MissionBundle content, versions and dependencies. Local MissionPack numbers can differ. Keep custom sessions among known peers, stop if the mission or pack differs, and avoid using new multiplayer saves to diagnose a mismatch. Session V3 defaults off, and two-PC verification for 1.0.0 is pending.
