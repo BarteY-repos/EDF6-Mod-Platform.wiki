@@ -92,6 +92,7 @@ Use a file referenced in `mod.json`'s `semantic_patches`, with **exact** top-lev
 | `embedded_packages` | Optional array of objects `id`, `path`, `required` (must be `true`); must point at real folder with matching `mod.json`. | Used for parent-bundle shared assets. A colliding ordinary resource is scoped to the bundle by the loader; runtime qualification is pending. |
 | `packs[].id` | Stable distinct pack ID within bundle. | Network/session identity includes this ID rather than the machine's MPxx. |
 | `packs[].name` | Optional display name; defaults to pack ID. | Choose clear names for the player-facing mission-pack list. |
+| `packs[].description` | Optional string (since 1.1.0). | Shown as the game mode description, the same text in every language. Without it the bundle name and pack ID are shown. |
 | `packs[].root` | Safe relative pack folder, default pack ID. | Place the actual mission/config/override files here; do not point to `../`. |
 | `packs[].preferred_slot` | Optional source-supported local physical slot 03–99. | Preference is local only and can lose to existing slot history/reservations. Never prescribe a global slot for every client. |
 | `packs[].slot_parity` | `odd` or `even` (or absent). | Must match preferred slot and mode donor source slot parity when present. |
@@ -103,9 +104,27 @@ Use a file referenced in `mod.json`'s `semantic_patches`, with **exact** top-lev
 
 **Pack modes and payloads.** In the **authored** path, create `packs/<pack-root>/missions/Mxxxx/` with real `MISSION.AC` **and** `MISSION.RMPA` for every authored mission directory, plus any native assets. A `mode_config` donor is needed by the authored pack view builder when authored missions exist. In the **legacy-import** path, refer to actual mission root and OFFLINE/ONLINE list/text/image metadata; do not copy metadata-only examples into a runtime bundle. Both paths must be tested for content, load, clear and save. `pack.json` is optional when present and its `id` must agree with the enclosing pack's declared ID.
 
+**Mission texts and thumbnails (since 1.1.0).** An authored mission's `mission.json` holds its `title` and `description`. Two optional fields add more:
+
+```json
+{
+  "title": "First contact",
+  "description": "Shown where no translation is given.",
+  "localized": {
+    "JA": { "title": "...", "description": "..." },
+    "KR": { "title": "..." }
+  },
+  "thumbnail": { "path": "THUMBNAIL.DDS", "sha256": "<64 hex digits>", "width": 440, "height": 220 }
+}
+```
+
+- `localized` accepts `EN`, `JA`, `KR`, `CN` and `SC`. A missing language or field falls back to the top-level `title` or `description`.
+- `thumbnail.path` is a plain `.dds` file name in the mission folder. The file must be a complete DXT1 (BC1) 2D texture that matches `sha256`; the game's own images are 440×220. `width` and `height` are optional and must match the file. An invalid thumbnail stops the preparation, and the error names the bundle, pack and mission.
+- A mission without a thumbnail keeps the donor's image.
+
 **What the loader does on a successful preparation:** discovers manifest and file layout; validates identities/dependencies; considers old loose MissionPack slots and the local persistent allocation history; allocates eligible local MPxx; rebases supported CONFIG/mission list metadata; prepares files/routes under transactional internal state; exposes the logical bundle/pack to the session layer; launches EDF6 normally. Preparation finishing without error means generation construction succeeded, **not** that every mission event, translation or multiplayer transition is correct.
 
-**Physical slot example:** Player A may see a bundle's `intro` pack at MP07; Player B may see that same logical `bundle-id@version/intro` at MP09. That is not by itself a mismatch. Copying MP07 over B's local slot history is wrong; compatibility requires the session mapping to translate. Use matching bundle content on both PCs. Two-PC verification for 1.0.0 is pending.
+**Physical slot example:** Player A may see a bundle's `intro` pack at MP07; Player B may see that same logical `bundle-id@version/intro` at MP09. That is not by itself a mismatch. Copying MP07 over B's local slot history is wrong; compatibility requires the session mapping to translate. Use matching bundle content on both PCs. Two-PC verification for 1.1.0 is pending.
 
 **Bundle asset isolation:** When an ordinary asset from a bundle’s embedded package collides with another provider or a vanilla resource, EDF6ML scopes the embedded asset to its parent bundle. A unique embedded asset can be visible globally.
 
