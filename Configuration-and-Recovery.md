@@ -1,6 +1,6 @@
 # Configuration and recovery
 
-Paths are relative to the EDF6 installation directory. See [Player guide](Player-Guide) for setup and [Release 1.1.0](https://github.com/BarteY-repos/EDF6-Mod-Platform/releases/tag/v1.1.0) for verification status.
+Paths are relative to the EDF6 installation directory. See [Player guide](Player-Guide) for setup and [Release 1.2.1](https://github.com/BarteY-repos/EDF6-Mod-Platform/releases/tag/v1.2.1) for verification status.
 
 ## EDF6ML.ini: complete runtime option reference
 

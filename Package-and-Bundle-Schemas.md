@@ -97,6 +97,8 @@ Use a file referenced in `mod.json`'s `semantic_patches`, with **exact** top-lev
 | `packs[].preferred_slot` | Optional source-supported local physical slot 03–99. | Preference is local only and can lose to existing slot history/reservations. Never prescribe a global slot for every client. |
 | `packs[].slot_parity` | `odd` or `even` (or absent). | Must match preferred slot and mode donor source slot parity when present. |
 | `packs[].mode_config` | Optional object `path`, `source_slot`, optional `sha256`. | For authored source rebasing this can be required; `source_slot` 03–99 is the **donor config's embedded slot**, not the new local slot. Wrong donor/parity causes validation failure. |
+| `packs[].mode_template` | Optional; the only value is `vanilla_by_parity`. | Uses the mode settings of the base campaign from the player's own game files, so no donor CONFIG is shipped. Cannot be combined with `mode_config`. |
+| `packs[].mode_limits` | Optional object (since 1.2.1), only with `mode_template` and without `legacy_import`. | The pack's own weapon drop, online limits and enemy factors per difficulty. See "Weapon, armor and enemy limits of a pack" below. |
 | `packs[].legacy_import` | Optional object `mission_root`, `variants[]`. | Import existing structured legacy mission files rather than pretending a modern authored `missions/` tree exists. Requires `mode_config`. |
 | `legacy_import.variants[]` | One or two OFFLINE/ONLINE objects with `mode`, `list`, `image`, nonempty `txt[]`, optional localized `display`. | Variant metadata must be backed by genuine LIST/TXT/RAB and MISSION payloads. |
 | `variants[].txt[]` | Objects `{ "locale":"EN", "path":"..." }` etc.; locale is exactly two characters. | Include real language resources; parser will check paths. Do not claim the language itself is automatically translated. |
@@ -122,9 +124,38 @@ Use a file referenced in `mod.json`'s `semantic_patches`, with **exact** top-lev
 - `thumbnail.path` is a plain `.dds` file name in the mission folder. The file must be a complete DXT1 (BC1) 2D texture that matches `sha256`; the game's own images are 440×220. `width` and `height` are optional and must match the file. An invalid thumbnail stops the preparation, and the error names the bundle, pack and mission.
 - A mission without a thumbnail keeps the donor's image.
 
+**Weapon, armor and enemy limits of a pack (since 1.2.1).** `mode_limits` names only what differs from the base campaign. A difficulty or field that is left out keeps the campaign's values.
+
+```json
+"mode_template": "vanilla_by_parity",
+"mode_limits": {
+  "NORMAL": {
+    "weapon_drop": [30, 50, 10],
+    "weapon_limit": [30, 50],
+    "armor_limit": [500, 2000],
+    "enemy_hp": 1.5,
+    "enemy_attack": 0.8
+  },
+  "INFERNO": { "weapon_limit": [0, 0] }
+}
+```
+
+The difficulties are `EASY`, `NORMAL`, `HARD`, `HARDEST` and `INFERNO`. In each pair the first number is for the first mission of the pack and the second for the last one; the game interpolates for the missions between them.
+
+| Field | Value | Meaning |
+|---|---|---|
+| `weapon_drop` | Two or three whole numbers, 0 to 250 | Highest weapon level that drops in the first and in the last mission. The optional third number is how many levels below it still drop, the same in every mission; without it the campaign's width stays. `[30, 50, 10]` drops levels 20-30 in the first mission and 40-50 in the last. |
+| `weapon_limit` | Two whole numbers, 1 to 250, or `[0, 0]` | Highest weapon level allowed online. `[0, 0]` is no limit. |
+| `armor_limit` | Two whole numbers, 1 to 1000000, or `[0, 0]` | Highest number of armor boxes counted online. `[0, 0]` is no limit. |
+| `enemy_hp`, `enemy_attack` | 0.01 to 100 | Multiplies the campaign's own factor for that difficulty. |
+
+- Keep the drop range below the strongest weapons: the highest level in the base game is 95, and a narrow range above it drops nothing.
+- A wrong entry stops the preparation, and the error names the pack, the difficulty and the field.
+- Versions before 1.2.1 do not read `mode_limits`: the pack plays with the campaign's values and no message. Every player needs 1.2.1.
+
 **What the loader does on a successful preparation:** discovers manifest and file layout; validates identities/dependencies; considers old loose MissionPack slots and the local persistent allocation history; allocates eligible local MPxx; rebases supported CONFIG/mission list metadata; prepares files/routes under transactional internal state; exposes the logical bundle/pack to the session layer; launches EDF6 normally. Preparation finishing without error means generation construction succeeded, **not** that every mission event, translation or multiplayer transition is correct.
 
-**Physical slot example:** Player A may see a bundle's `intro` pack at MP07; Player B may see that same logical `bundle-id@version/intro` at MP09. That is not by itself a mismatch. Copying MP07 over B's local slot history is wrong; compatibility requires the session mapping to translate. Use matching bundle content on both PCs. Two-PC verification for 1.1.0 is pending.
+**Physical slot example:** Player A may see a bundle's `intro` pack at MP07; Player B may see that same logical `bundle-id@version/intro` at MP09. That is not by itself a mismatch. Copying MP07 over B's local slot history is wrong; compatibility requires the session mapping to translate. Use matching bundle content on both PCs. Two-PC verification for 1.2.1 is pending.
 
 **Bundle asset isolation:** When an ordinary asset from a bundle’s embedded package collides with another provider or a vanilla resource, EDF6ML scopes the embedded asset to its parent bundle. A unique embedded asset can be visible globally.
 

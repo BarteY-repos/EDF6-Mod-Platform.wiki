@@ -51,4 +51,4 @@ The diagnostic smoke profiles now route managed modules explicitly:
 
 In Full, global legacy modules initialize first, followed by isolated package modules and then bundle-owned DLLs. Preflight rejects duplicate plugin ownership and standalone MPPP before runtime hook activation. Required bundle initialization must complete before hook commit. If initialization fails after mutation begins, EDF6 exits.
 
-For the current qualification boundary, see [Release status](https://github.com/BarteY-repos/EDF6-Mod-Platform/releases/tag/v1.1.0).
+For the current qualification boundary, see [Release status](https://github.com/BarteY-repos/EDF6-Mod-Platform/releases/tag/v1.2.1).
