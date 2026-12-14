@@ -31,6 +31,12 @@ Add alongside `packs`:
 
 `runtime_plugins` is opt-in. Existing bundles without this field do not get plugin execution. No files are copied into global `Mods/Plugins`, and no extra global plugin installation is required. Max 64 entries. Only direct `plugins/*.dll` files are allowed in BOP1. ASI or arbitrary scripts, missing optional DLLs, and undeclared executables inside `shared/` remain blocked. Each required plugin must export supported `EML6_Load` and return a valid `PluginInfo`. Compute the SHA-256 after compiling the plugin and update the manifest; use `Get-FileHash` on Windows. The loader never creates an executable from source.
 
+## When the DLL changes (since 1.2.3)
+
+If a DLL does not match its `sha256`, the loader asks at startup whether to use the new version. **Yes** writes the new checksum into `bundle.json`, leaves the rest of the file alone and starts the game. **No** closes the game and changes nothing. Versions before 1.2.3 stop with `runtime plugin sha256 mismatch`.
+
+This helps while you are building a plugin. Still ship a bundle with the right checksum, so players see the question only when a file really differs. In online play, every player needs the same plugin version.
+
 ## Guardrails
 
 - Bundle tree, paths and DLL content validated during core preparation: no link/junction/reparse escape, path traversal, missing/duplicate/unsafe entries or wrong SHA-256.
@@ -51,4 +57,4 @@ The diagnostic smoke profiles now route managed modules explicitly:
 
 In Full, global legacy modules initialize first, followed by isolated package modules and then bundle-owned DLLs. Preflight rejects duplicate plugin ownership and standalone MPPP before runtime hook activation. Required bundle initialization must complete before hook commit. If initialization fails after mutation begins, EDF6 exits.
 
-For the current qualification boundary, see [Release status](https://github.com/BarteY-repos/EDF6-Mod-Platform/releases/tag/v1.2.2).
+For the current qualification boundary, see [Release status](https://github.com/BarteY-repos/EDF6-Mod-Platform/releases/tag/v1.2.3).

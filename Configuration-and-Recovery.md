@@ -1,6 +1,6 @@
 # Configuration and recovery
 
-Paths are relative to the EDF6 installation directory. See [Player guide](Player-Guide) for setup and [Release 1.2.2](https://github.com/BarteY-repos/EDF6-Mod-Platform/releases/tag/v1.2.2) for verification status.
+Paths are relative to the EDF6 installation directory. See [Player guide](Player-Guide) for setup and [Release 1.2.3](https://github.com/BarteY-repos/EDF6-Mod-Platform/releases/tag/v1.2.3) for verification status.
 
 ## EDF6ML.ini: complete runtime option reference
 
@@ -91,6 +91,7 @@ Do not delete the `state` folder. It also holds your slot and weapon registries.
 | `missing enabled dependency` / version `does not satisfy` | Dependent package cannot be activated. | Install/enable compatible dependency or disable dependent source. |
 | `declared conflict with enabled package` | Manifest explicitly forbids coexistence. | Keep only one conflicting mod enabled or find a compatible revision. |
 | `reserved package path` / `package case collision` / `link/junction` | Unsafe/ambiguous package tree. | Rebuild source package without `.edf6ml`, links, duplicated names or path escapes. |
+| `Plugin changed` window, or `runtime plugin sha256 mismatch` | A bundle's plugin DLL is not the version its `bundle.json` names. | Choose Yes only if you updated the plugin or trust its source. Otherwise choose No and install the bundle again. |
 | `semantic patch precondition mismatch` | Decoded baseline differs from patch author's expectation. | Do not remove the `old` check to silence it; compare actual baseline and patch version. |
 | `semantic patch target mismatch` | Descriptor and patch JSON target different logical assets. | Match both names exactly after normalizing slashes/case. |
 | `MissionBundle packs missing`, `pack root missing/unsafe` | No declared real pack directory or unsafe path. | Supply complete bundle structure and valid `packs[].root`. |
