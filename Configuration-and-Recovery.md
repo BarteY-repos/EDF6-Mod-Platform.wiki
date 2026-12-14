@@ -1,6 +1,6 @@
 # Configuration and recovery
 
-Paths are relative to the EDF6 installation directory. See [Player guide](Player-Guide) for setup and [Release 1.2.1](https://github.com/BarteY-repos/EDF6-Mod-Platform/releases/tag/v1.2.1) for verification status.
+Paths are relative to the EDF6 installation directory. See [Player guide](Player-Guide) for setup and [Release 1.2.2](https://github.com/BarteY-repos/EDF6-Mod-Platform/releases/tag/v1.2.2) for verification status.
 
 ## EDF6ML.ini: complete runtime option reference
 
@@ -70,6 +70,17 @@ The current Win32 conflict window has a resource path, semantic target, conflict
 | `Cancel` or closing the dialog | Cancels this resolution attempt. | The consequences of selecting a winner are unknown. | Treat preparation as not accepted; inspect logs, change installed mods or revert. |
 
 **Worked example:** two packages claim `Object/SOLDIER_EXAMPLE.SGO` and the resolver cannot safely compose their changes. Stop before selecting; identify which mod requires which fields and which one is optional. If only one is needed, pick that provider or disable the other. If both are essential, ask the authors for a semantic composition or compatible patch. Taking the last winner might silently remove one mod's functionality. **Do not press Cancel and assume the game applied both mods.** Source: `native_ui_win32.hpp::choose_conflict`, `resolve_conflicts`; `native_conflict_flow.hpp`.
+
+## Faster preparation and full file checks (since 1.2.2)
+
+The loader stores the checksums of mod files of 64 KiB or more and reuses them while a file's NTFS change record stays the same. Smaller files, and files on drives without a usable NTFS change journal, are always read in full. A changed file is found and prepared again at the next start. The first start after the update reads everything, so it takes longer than the next ones.
+
+| File in `Mods/.edf6ml/state` | Purpose |
+|---|---|
+| `SOURCE_HASH_LAST_CHECK.txt` | Shows how many checksums were reused and how many were calculated at the last preparation. |
+| `FORCE_FULL_HASH` | Create it empty, without an extension, to make the loader read every file in full. Delete it to use the stored checksums again. |
+
+Do not delete the `state` folder. It also holds your slot and weapon registries.
 
 ## Failure messages — symptom, likely source, next safe action
 
